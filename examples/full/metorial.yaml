@@ -1,0 +1,101 @@
+version: 1
+
+variables:
+  github_client_secret: { secret: true }
+
+data:
+  skill:
+    code_review: { slug: code-review-x7k2p }
+
+resources:
+  # How Metorial reaches GitHub
+
+  provider_auth_credentials:
+    github:
+      provider_id: github # slug or ID
+      auth_method: oauth
+      name: Acme GitHub App
+      client_id: Iv1.0123456789abcdef
+      client_secret: ${var.github_client_secret} # never in state
+      client_secret_version: 1 # raise it to send a new secret
+      scopes: [repo, 'read:org']
+
+  provider:
+    github:
+      provider_id: github
+      name: GitHub
+      auth_method: oauth
+      auth_credentials_id: ${provider_auth_credentials.github.id}
+      tool_filters:
+        - { type: tool_regex, pattern: '^(get|list|search)_' }
+
+  # What people are offered
+
+  connector:
+    github:
+      name: GitHub
+      description: Read issues, pull requests and code.
+      provider_ids: ['${provider.github.id}']
+      flow:
+        middleware:
+          - redact_secrets: { direction: both, secrets: true, pii: true, action: mask }
+        everyone:
+          middleware:
+            - filter_tools: { show: [{ type: tool_annotation, annotation: read_only }] }
+        audiences:
+          - key: engineering
+            name: Engineering
+            middleware:
+              - rate_limit: { scope: consumer, limit: 120, window_seconds: 60 }
+                on_error:
+                  rate_limited: { message: 'Slow down: {{error.message}}.' }
+
+  skill_group:
+    engineering:
+      name: Engineering
+      skill_ids: ['${data.skill.code_review.id}']
+
+  skill_plugin:
+    engineering:
+      name: Engineering
+      skill_group_id: ${skill_group.engineering.id}
+
+  skill_marketplace:
+    internal: { name: Acme Internal }
+
+  skill_marketplace_plugin:
+    engineering:
+      skill_marketplace_id: ${skill_marketplace.internal.id}
+      skill_plugin_id: ${skill_plugin.engineering.id}
+
+  # Who gets it
+
+  portal:
+    main: { name: Acme }
+
+  consumer_group:
+    engineering:
+      portal_id: ${portal.main.id}
+      name: Engineering
+
+  portal_access:
+    github:
+      portal_id: ${portal.main.id}
+      consumer_group_id: ${consumer_group.engineering.id}
+      connector_id: ${connector.github.id}
+    skills:
+      portal_id: ${portal.main.id}
+      consumer_group_id: ${consumer_group.engineering.id}
+      skill_group_id: ${skill_group.engineering.id}
+      permission: write
+    marketplace:
+      portal_id: ${portal.main.id}
+      consumer_group_id: ${consumer_group.engineering.id}
+      skill_marketplace_id: ${skill_marketplace.internal.id}
+      permission: read
+
+  connector_audience_grant:
+    engineering:
+      connector_id: ${connector.github.id}
+      audience_id: ${connector.github.audience_ids.engineering}
+      consumer_group_id: ${consumer_group.engineering.id}

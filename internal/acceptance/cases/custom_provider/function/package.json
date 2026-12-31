@@ -1,0 +1,12 @@
+{
+  "name": "acceptance",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@metorial/mcp": "*",
+    "@metorial/mcp-server": "*",
+    "zod": "^4.0.0"
+  }
+}
