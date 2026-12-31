@@ -185,8 +185,10 @@ func TestUnusableFolders(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			folder := t.TempDir()
 			write(t, folder, test.file, test.content)
+			// Terraform wraps long lines, and where depends on the length of the folder's path.
+			message := strings.ReplaceAll(test.message, " ", `\s+`)
 			run(t, resource.TestStep{
-				Config: api.config(book("One", folder)), ExpectError: regexp.MustCompile(test.message),
+				Config: api.config(book("One", folder)), ExpectError: regexp.MustCompile(message),
 			})
 		})
 	}
