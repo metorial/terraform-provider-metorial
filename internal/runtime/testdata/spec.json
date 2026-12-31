@@ -1,0 +1,473 @@
+{
+  "specVersion": 1,
+  "apiVersion": "test_version",
+  "resources": {
+    "thing": {
+      "description": "Has every plain feature.",
+      "area": "Test",
+      "importId": ["parent_id", "id"],
+      "replaceWarning": "Everybody gets disconnected.",
+      "gone": { "path": "status", "values": ["archived"] },
+      "requires": { "path": "owner", "message": "This thing has several owners." },
+      "attributes": {
+        "id": { "type": "string", "mode": "computed", "read": "id", "stable": true },
+        "parent_id": { "type": "string", "mode": "required", "read": false, "onChange": "replace" },
+        "name": { "type": "string", "mode": "required", "read": "name" },
+        "description": { "type": "string", "mode": "optional", "read": "description" },
+        "note": { "type": "string", "mode": "optional", "read": "note", "clear": "" },
+        "level": { "type": "string", "enum": ["low", "high"], "mode": "optional_computed", "read": "level" },
+        "size": { "type": "integer", "mode": "optional_computed", "read": "size" },
+        "ratio": { "type": "number", "mode": "optional", "read": "ratio" },
+        "enabled": { "type": "bool", "mode": "optional", "default": false, "read": "enabled" },
+        "tags": { "type": "set", "element": { "type": "string" }, "mode": "optional", "read": "tags" },
+        "order": { "type": "list", "element": { "type": "string" }, "mode": "optional", "default": [], "read": "order[].id" },
+        "metadata": { "type": "map", "mode": "optional", "read": "metadata" },
+        "data": { "type": "dynamic", "mode": "optional", "read": "data", "codec": "dynamic" },
+        "region": { "type": "string", "mode": "optional", "read": "region", "onChange": "replace" },
+        "origin": { "type": "string", "mode": "optional", "read": false, "onChange": "replace" },
+        "address": { "type": "string", "mode": "optional", "read": "address", "onChange": "replace_host" },
+        "sticky": { "type": "string", "mode": "optional", "read": "sticky", "onChange": "replace_on_clear" },
+        "provider_id": { "type": "string", "mode": "optional", "read": "provider.id", "codec": "provider_ref", "onChange": "replace" },
+        "secret": { "type": "string", "mode": "optional", "read": false, "writeOnly": { "version": "secret_version" } },
+        "secret_version": { "type": "integer", "mode": "optional", "read": false },
+        "settings": {
+          "type": "object", "mode": "optional_computed", "read": "settings",
+          "attributes": {
+            "a": { "type": "bool", "mode": "optional_computed", "read": "settings.a" },
+            "b": { "type": "list", "element": { "type": "string" }, "mode": "optional_computed", "read": "settings.b" }
+          }
+        },
+        "choice": {
+          "type": "object", "mode": "optional", "read": "choice", "clear": { "type": "all" },
+          "attributes": {
+            "type": { "type": "string", "mode": "required", "read": "choice.type" },
+            "ids": { "type": "set", "element": { "type": "string" }, "mode": "optional", "read": "choice.ids" }
+          }
+        },
+        "filters": {
+          "type": "list", "mode": "optional", "read": "filter", "codec": "tool_filters",
+          "element": {
+            "type": "object",
+            "attributes": {
+              "type": { "type": "string", "enum": ["tool_keys", "tool_regex"], "mode": "required", "read": "type" },
+              "keys": { "type": "list", "element": { "type": "string" }, "mode": "optional", "read": "keys" },
+              "pattern": { "type": "string", "mode": "optional", "read": "pattern" }
+            }
+          }
+        },
+        "steps": {
+          "type": "list", "mode": "optional", "read": "steps",
+          "element": {
+            "type": "object", "tagged": ["limit", "guard"],
+            "attributes": {
+              "key": { "type": "string", "mode": "optional_computed", "read": "key" },
+              "limit": {
+                "type": "object", "mode": "optional", "read": "limit",
+                "attributes": { "count": { "type": "integer", "mode": "required", "read": "limit.count" } }
+              },
+              "guard": {
+                "type": "object", "mode": "optional", "read": "guard",
+                "attributes": { "args": { "type": "dynamic", "mode": "optional", "read": "guard.args", "codec": "dynamic" } }
+              }
+            }
+          }
+        },
+        "member_ids": { "type": "set", "element": { "type": "string" }, "mode": "optional", "default": [], "read": "items[].id", "source": "member_ids" },
+        "group_id": { "type": "string", "mode": "optional", "read": "group.id" },
+        "url": { "type": "string", "mode": "computed", "read": "url", "stable": true },
+        "revision": { "type": "integer", "mode": "computed", "read": "revision" },
+        "token": { "type": "string", "mode": "computed", "read": "token", "stable": true, "sensitive": true },
+        "links": {
+          "type": "list", "mode": "computed", "read": "links",
+          "element": { "type": "object", "attributes": { "href": { "type": "string", "mode": "computed", "read": "href" } } }
+        }
+      },
+      "reads": {
+        "member_ids": { "call": { "method": "GET", "path": "/members", "query": { "thing_id": { "attr": "id" } } }, "list": true }
+      },
+      "operations": {
+        "create": {
+          "method": "POST", "path": "/parents/{parent_id}/things", "send": "all",
+          "body": {
+            "kind": { "value": "thing" },
+            "name": { "attr": "name" },
+            "description": { "attr": "description" },
+            "note": { "attr": "note" },
+            "level": { "attr": "level" },
+            "size": { "attr": "size" },
+            "ratio": { "attr": "ratio" },
+            "enabled": { "attr": "enabled" },
+            "tags": { "attr": "tags" },
+            "order": { "attr": "order" },
+            "metadata": { "attr": "metadata" },
+            "data": { "attr": "data" },
+            "region": { "attr": "region" },
+            "origin": { "attr": "origin" },
+            "address": { "attr": "address" },
+            "sticky": { "attr": "sticky" },
+            "provider_id": { "attr": "provider_id" },
+            "config": { "object": { "type": { "value": "secret" }, "secret": { "attr": "secret" } } },
+            "choice": { "whole": true, "object": { "type": { "attr": "choice.type" }, "ids": { "attr": "choice.ids" } } },
+            "filters": {
+              "each": "filters",
+              "item": { "whole": true, "object": { "type": { "attr": "./type" }, "keys": { "attr": "./keys" }, "pattern": { "attr": "./pattern" } } }
+            },
+            "steps": { "attr": "steps" }
+          }
+        },
+        "afterCreate": [
+          {
+            "method": "PATCH", "path": "/parents/{parent_id}/things/{id}", "send": "changed", "when": ["settings"],
+            "body": { "settings": { "object": { "a": { "attr": "settings.a" }, "b": { "attr": "settings.b" } } } }
+          },
+          { "method": "POST", "path": "/things/{result.id}/members", "send": "all", "when": ["member_ids"], "body": { "ids": { "added": "member_ids" } } },
+          { "method": "POST", "path": "/things/{id}/group", "send": "all", "when": ["group_id"], "if": "set", "body": { "group_id": { "attr": "group_id" } } }
+        ],
+        "read": { "method": "GET", "path": "/parents/{parent_id}/things/{id}" },
+        "update": [
+          {
+            "method": "PATCH", "path": "/parents/{parent_id}/things/{id}", "send": "changed",
+            "when": ["name", "description", "note", "level", "size", "ratio", "enabled", "tags", "order", "metadata", "data", "address", "sticky", "secret", "settings", "choice", "filters", "steps"],
+            "body": {
+              "name": { "attr": "name" },
+              "description": { "attr": "description" },
+              "note": { "attr": "note" },
+              "level": { "attr": "level" },
+              "size": { "attr": "size" },
+              "ratio": { "attr": "ratio" },
+              "enabled": { "attr": "enabled" },
+              "tags": { "attr": "tags" },
+              "order": { "attr": "order" },
+              "metadata": { "attr": "metadata" },
+              "data": { "attr": "data" },
+              "address": { "attr": "address" },
+              "sticky": { "attr": "sticky" },
+              "config": { "object": { "type": { "value": "secret" }, "secret": { "attr": "secret" } } },
+              "settings": { "object": { "a": { "attr": "settings.a" }, "b": { "attr": "settings.b" } } },
+              "choice": { "whole": true, "object": { "type": { "attr": "choice.type" }, "ids": { "attr": "choice.ids" } } },
+              "filters": {
+                "each": "filters",
+                "item": { "whole": true, "object": { "type": { "attr": "./type" }, "keys": { "attr": "./keys" }, "pattern": { "attr": "./pattern" } } }
+              },
+              "steps": { "attr": "steps" }
+            }
+          },
+          { "method": "DELETE", "path": "/things/{id}/members", "send": "all", "when": ["member_ids"], "body": { "ids": { "removed": "member_ids" } } },
+          { "method": "POST", "path": "/things/{id}/members", "send": "all", "when": ["member_ids"], "body": { "ids": { "added": "member_ids" } } },
+          { "method": "DELETE", "path": "/things/{id}/group", "send": "all", "when": ["group_id"], "if": "was_set" },
+          { "method": "POST", "path": "/things/{id}/group", "send": "all", "when": ["group_id"], "if": "set", "body": { "group_id": { "attr": "group_id" } } }
+        ],
+        "delete": { "method": "DELETE", "path": "/parents/{parent_id}/things/{id}" }
+      },
+      "parts": []
+    },
+    "access": {
+      "description": "One of several things.",
+      "area": "Test",
+      "importId": ["parent_id", "id"],
+      "gone": { "path": "deleted_at", "present": true },
+      "exactlyOneOf": [{ "groups": [["skill_id"], ["market_id"], ["market_id", "plugin_id"]] }],
+      "onlyWith": [{ "attribute": "permission", "with": ["skill_id"] }],
+      "unread": [{ "path": "target.type", "value": "plugin", "attributes": ["market_id"] }],
+      "unique": {
+        "list": { "method": "GET", "path": "/parents/{parent_id}/access", "query": { "skill_id": { "attr": "skill_id" } } },
+        "match": ["skill_id", "market_id", "plugin_id"],
+        "except": { "path": "via", "value": "implied" }
+      },
+      "attributes": {
+        "id": { "type": "string", "mode": "computed", "read": "id", "stable": true },
+        "parent_id": { "type": "string", "mode": "required", "read": false, "onChange": "replace" },
+        "skill_id": { "type": "string", "mode": "optional", "read": "target.skill.id", "onChange": "replace" },
+        "market_id": { "type": "string", "mode": "optional", "read": "target.market.id", "onChange": "replace" },
+        "plugin_id": { "type": "string", "mode": "optional", "read": "target.plugin.id", "onChange": "replace" },
+        "permission": { "type": "string", "mode": "optional_computed", "read": "permission" }
+      },
+      "operations": {
+        "create": {
+          "method": "POST", "path": "/parents/{parent_id}/access", "send": "all",
+          "body": {
+            "target": {
+              "oneOf": [
+                { "has": ["market_id", "plugin_id"], "node": { "object": { "type": { "value": "plugin" }, "market_id": { "attr": "market_id" }, "plugin_id": { "attr": "plugin_id" } } } },
+                { "has": ["skill_id"], "node": { "object": { "type": { "value": "skill" }, "skill_id": { "attr": "skill_id" }, "permission": { "attr": "permission" } } } },
+                { "has": ["market_id"], "node": { "object": { "type": { "value": "market" }, "market_id": { "attr": "market_id" } } } }
+              ]
+            }
+          }
+        },
+        "afterCreate": [],
+        "read": { "method": "GET", "path": "/parents/{parent_id}/access/{id}" },
+        "update": [
+          { "method": "PATCH", "path": "/parents/{parent_id}/access/{id}", "send": "changed", "when": ["permission"], "body": { "permission": { "attr": "permission" } } }
+        ],
+        "delete": { "method": "DELETE", "path": "/parents/{parent_id}/access/{id}" }
+      },
+      "parts": []
+    },
+    "book": {
+      "description": "Has the files of a folder.",
+      "area": "Test",
+      "importId": ["id"],
+      "attributes": {
+        "id": { "type": "string", "mode": "computed", "read": "id", "stable": true },
+        "name": { "type": "string", "mode": "required", "read": "name" },
+        "source_dir": { "type": "string", "mode": "optional", "read": false, "codec": "source_dir" },
+        "source_hash": { "type": "string", "mode": "computed", "read": false, "codec": "source_hash" }
+      },
+      "operations": {
+        "create": { "method": "POST", "path": "/books", "send": "all", "body": { "name": { "attr": "name" } } },
+        "afterCreate": [],
+        "read": { "method": "GET", "path": "/books/{id}" },
+        "update": [
+          { "method": "PATCH", "path": "/books/{id}", "send": "changed", "when": ["name"], "body": { "name": { "attr": "name" } } }
+        ],
+        "delete": { "method": "DELETE", "path": "/books/{id}" }
+      },
+      "parts": [],
+      "files": {
+        "attribute": "source_dir",
+        "list": { "method": "GET", "path": "/books/{id}/files" },
+        "change": { "method": "POST", "path": "/books/{id}/files/batch" },
+        "required": "BOOK.md"
+      }
+    },
+    "program": {
+      "description": "Built from a folder.",
+      "area": "Test",
+      "importId": ["id"],
+      "exactlyOneOf": [
+        { "groups": [["remote"], ["function"]], "replaceOnSwitch": true },
+        { "groups": [["function.source_dir"], ["function.repository"]] }
+      ],
+      "attributes": {
+        "id": { "type": "string", "mode": "computed", "read": "id", "stable": true },
+        "name": { "type": "string", "mode": "required", "read": "name" },
+        "provider_id": { "type": "string", "mode": "computed", "read": "provider.id", "stable": true },
+        "remote": {
+          "type": "object", "mode": "optional", "read": "draft.remote",
+          "attributes": { "url": { "type": "string", "mode": "required", "read": "draft.remote.url", "onChange": "replace_host" } }
+        },
+        "function": {
+          "type": "object", "mode": "optional", "read": false,
+          "attributes": {
+            "runtime": { "type": "string", "mode": "required", "read": "draft.runtime" },
+            "source_dir": { "type": "string", "mode": "optional", "read": false, "codec": "source_dir" },
+            "source_hash": { "type": "string", "mode": "computed", "read": false, "codec": "source_hash" },
+            "repository": { "type": "string", "mode": "optional", "read": false },
+            "env": { "type": "map", "mode": "optional", "read": false, "writeOnly": { "version": "function.env_version" } },
+            "env_version": { "type": "integer", "mode": "optional", "read": false }
+          }
+        }
+      },
+      "operations": {
+        "create": {
+          "method": "POST", "path": "/programs", "send": "all",
+          "body": {
+            "name": { "attr": "name" },
+            "from": {
+              "oneOf": [
+                { "has": ["remote"], "node": { "object": { "type": { "value": "remote" }, "url": { "attr": "remote.url" } } } },
+                { "has": ["function"], "node": { "object": { "type": { "value": "function" }, "runtime": { "attr": "function.runtime" }, "files": { "attr": "function.source_dir" }, "repository": { "attr": "function.repository" }, "env": { "attr": "function.env" } } } }
+              ]
+            }
+          },
+          "wait": {
+            "path": "build", "until": ["ready"], "fail": ["failed"], "timeoutSeconds": 5,
+            "log": {
+              "find": { "method": "GET", "path": "/builds", "query": { "program_id": { "attr": "id" }, "limit": { "value": 1 } } },
+              "get": { "method": "GET", "path": "/builds/{found.id}/logs" },
+              "path": "steps[].lines[].message"
+            }
+          }
+        },
+        "afterCreate": [],
+        "read": { "method": "GET", "path": "/programs/{id}" },
+        "update": [
+          { "method": "PATCH", "path": "/programs/{id}", "send": "changed", "when": ["name"], "body": { "name": { "attr": "name" } } },
+          {
+            "method": "POST", "path": "/versions", "send": "all", "when": ["remote", "function"],
+            "body": {
+              "program_id": { "attr": "id" },
+              "from": {
+                "oneOf": [
+                  { "has": ["remote"], "node": { "object": { "type": { "value": "remote" }, "url": { "attr": "remote.url" } } } },
+                  { "has": ["function"], "node": { "object": { "type": { "value": "function" }, "runtime": { "attr": "function.runtime" }, "files": { "attr": "function.source_dir" }, "repository": { "attr": "function.repository" }, "env": { "attr": "function.env" } } } }
+                ]
+              }
+            },
+            "wait": {
+              "read": { "method": "GET", "path": "/versions/{result.id}" },
+              "path": "status", "until": ["ready"], "fail": ["failed"], "timeoutSeconds": 5,
+              "log": {
+                "find": { "method": "GET", "path": "/builds", "query": { "program_id": { "attr": "id" } } },
+                "get": { "method": "GET", "path": "/builds/{found.id}/logs" },
+                "path": "steps[].lines[].message"
+              }
+            }
+          }
+        ],
+        "delete": { "method": "DELETE", "path": "/programs/{id}" }
+      },
+      "parts": []
+    },
+    "hub": {
+      "description": "Has a part with its own endpoints.",
+      "area": "Test",
+      "importId": ["id"],
+      "attributes": {
+        "id": { "type": "string", "mode": "computed", "read": "id", "stable": true },
+        "name": { "type": "string", "mode": "required", "read": "name" },
+        "provider_ids": { "type": "list", "element": { "type": "string" }, "mode": "optional", "default": [], "read": "provider_ids" },
+        "audience_ids": { "type": "map", "mode": "computed", "read": "audience_ids", "source": "flow", "keys": "flow.audiences[].key" },
+        "flow": {
+          "type": "object", "mode": "optional", "source": "flow",
+          "attributes": {
+            "audiences": {
+              "type": "list", "mode": "optional", "read": "config.audiences",
+              "element": {
+                "type": "object",
+                "attributes": {
+                  "key": { "type": "string", "mode": "required", "read": "key" },
+                  "strategy": { "type": "string", "mode": "optional", "read": "strategy" },
+                  "when_exceeded": { "type": "string", "mode": "optional", "read": "when_exceeded" },
+                  "when": { "type": "dynamic", "mode": "optional", "read": "when", "codec": "dynamic" }
+                }
+              }
+            },
+            "strict": { "type": "bool", "mode": "optional", "read": "config.strict" },
+            "overrides": {
+              "type": "map", "mode": "optional", "read": "config.overrides",
+              "element": {
+                "type": "object",
+                "attributes": {
+                  "name": { "type": "string", "mode": "optional", "read": "name" },
+                  "args": { "type": "string", "mode": "optional", "read": "args", "codec": "json" }
+                }
+              }
+            },
+            "adopt": { "type": "list", "element": { "type": "string" }, "mode": "optional", "read": false }
+          }
+        }
+      },
+      "reads": { "flow": { "call": { "method": "GET", "path": "/hubs/{id}/flow" } } },
+      "operations": {
+        "create": { "method": "POST", "path": "/hubs", "send": "all", "body": { "name": { "attr": "name" }, "provider_ids": { "attr": "provider_ids" } } },
+        "afterCreate": [],
+        "read": { "method": "GET", "path": "/hubs/{id}" },
+        "update": [
+          { "method": "PATCH", "path": "/hubs/{id}", "send": "changed", "when": ["name", "provider_ids"], "body": { "name": { "attr": "name" }, "provider_ids": { "attr": "provider_ids" } } }
+        ],
+        "delete": { "method": "DELETE", "path": "/hubs/{id}" }
+      },
+      "parts": [
+        {
+          "attribute": "flow", "source": "flow", "after": ["provider_ids"],
+          "set": {
+            "method": "PUT", "path": "/hubs/{id}/flow", "send": "all",
+            "body": {
+              "config": { "object": {
+                "audiences": { "each": "flow.audiences", "item": { "object": { "key": { "attr": "./key" }, "strategy": { "attr": "./strategy" }, "when_exceeded": { "attr": "./when_exceeded" }, "when": { "attr": "./when" } } } },
+                "strict": { "attr": "flow.strict" },
+                "overrides": { "each": "flow.overrides", "item": { "object": { "name": { "attr": "./name" }, "args": { "attr": "./args" } } } }
+              } },
+              "adopt": { "attr": "flow.adopt" }
+            },
+            "wait": { "path": "version.status", "until": ["ready"], "fail": ["failed"], "timeoutSeconds": 5, "message": "version.problems[].message" }
+          },
+          "preview": {
+            "problems": "problems", "breaking": "diff.breaking", "confirm": "confirm_breaking", "changes": "has_changes",
+            "call": {
+            "method": "POST", "path": "/hubs/{id}/flow/preview",
+            "body": {
+              "config": { "object": {
+                "audiences": { "each": "flow.audiences", "item": { "object": { "key": { "attr": "./key" }, "strategy": { "attr": "./strategy" }, "when_exceeded": { "attr": "./when_exceeded" }, "when": { "attr": "./when" } } } },
+                "strict": { "attr": "flow.strict" },
+                "overrides": { "each": "flow.overrides", "item": { "object": { "name": { "attr": "./name" }, "args": { "attr": "./args" } } } }
+              } }
+            }
+          }
+          }
+        }
+      ]
+    },
+    "box": {
+      "atMostOneOf": [["owner", "teams"]],
+      "description": "Has a required value that can be empty, items that keep what isn't sent, and a group that has to go before the next one.",
+      "area": "Test",
+      "importId": ["id"],
+      "attributes": {
+        "id": { "type": "string", "mode": "computed", "read": "id", "stable": true },
+        "value": { "type": "dynamic", "mode": "required", "read": "value", "codec": "dynamic" },
+        "group": { "type": "string", "mode": "optional", "read": "group" },
+        "owner": { "type": "string", "mode": "optional", "read": "owner", "onChange": "replace" },
+        "teams": { "type": "set", "element": { "type": "string" }, "mode": "optional", "default": [], "read": "teams", "onChange": "replace_on_clear" },
+        "items": { "type": "set", "mode": "optional", "read": "items", "element": { "type": "object", "attributes": {
+          "name": { "type": "string", "mode": "required", "read": "name" },
+          "limits": { "type": "list", "mode": "optional", "read": "limits", "clear": null, "element": { "type": "object", "attributes": {
+            "count": { "type": "integer", "mode": "required", "read": "count" }
+          } } }
+        } } }
+      },
+      "operations": {
+        "create": { "method": "POST", "path": "/boxes", "send": "all", "body": {
+          "value": { "attr": "value" }, "group": { "attr": "group" }, "owner": { "attr": "owner" }, "teams": { "attr": "teams" },
+          "items": { "each": "items", "item": { "object": { "name": { "attr": "./name" }, "limits": { "each": "./limits", "item": { "object": { "count": { "attr": "./count" } } } } } } }
+        } },
+        "afterCreate": [],
+        "read": { "method": "GET", "path": "/boxes/{id}" },
+        "update": [
+          { "method": "PATCH", "path": "/boxes/{id}", "send": "changed", "when": ["value", "items"], "body": {
+            "value": { "attr": "value" },
+            "items": { "each": "items", "item": { "object": { "name": { "attr": "./name" }, "limits": { "each": "./limits", "item": { "object": { "count": { "attr": "./count" } } } } } } }
+          } },
+          { "method": "POST", "path": "/boxes/{id}/detach", "send": "all", "when": ["group"], "if": "was_set" },
+          { "method": "POST", "path": "/boxes/{id}/attach", "send": "all", "when": ["group"], "if": "set", "body": { "group": { "attr": "group" } } },
+          { "method": "PATCH", "path": "/boxes/{id}", "send": "changed", "when": ["teams"], "body": { "teams": { "attr": "teams" } } }
+        ],
+        "delete": { "method": "DELETE", "path": "/boxes/{id}" }
+      },
+      "parts": []
+    },
+    "account": {
+      "description": "Needs a setting of the project.",
+      "area": "Test",
+      "importId": ["id"],
+      "setting": { "path": "project.allow_import", "title": "This project doesn't allow importing accounts", "message": "An admin can turn it on." },
+      "attributes": {
+        "id": { "type": "string", "mode": "computed", "read": "id", "stable": true },
+        "name": { "type": "string", "mode": "required", "read": "name" },
+        "value": { "type": "dynamic", "mode": "optional", "read": false, "codec": "dynamic", "writeOnly": { "version": "value_version" } },
+        "value_version": { "type": "integer", "mode": "optional", "read": false }
+      },
+      "operations": {
+        "create": { "method": "POST", "path": "/accounts", "send": "all", "body": { "name": { "attr": "name" }, "value": { "attr": "value" } } },
+        "afterCreate": [],
+        "read": { "method": "GET", "path": "/accounts/{id}" },
+        "update": [
+          { "method": "PATCH", "path": "/accounts/{id}", "send": "changed", "when": ["name"], "body": { "name": { "attr": "name" } } },
+          { "method": "POST", "path": "/account-values", "send": "all", "when": ["value"], "body": { "account_id": { "attr": "id" }, "value": { "attr": "value" } } }
+        ],
+        "delete": { "method": "DELETE", "path": "/accounts/{id}" }
+      },
+      "parts": []
+    }
+  },
+  "dataSources": {
+    "thing": {
+      "description": "A thing.",
+      "area": "Test",
+      "by": ["id", "name"],
+      "parents": ["parent_id"],
+      "read": { "method": "GET", "path": "/parents/{parent_id}/things/{id}" },
+      "find": { "list": { "method": "GET", "path": "/parents/{parent_id}/things", "query": { "search": { "attr": "name" } } } },
+      "gone": { "path": "status", "values": ["archived"] },
+      "attributes": {
+        "id": { "type": "string", "mode": "optional_computed", "read": "id" },
+        "parent_id": { "type": "string", "mode": "required", "read": false },
+        "name": { "type": "string", "mode": "optional_computed", "read": "name" },
+        "level": { "type": "string", "mode": "computed", "read": "level" },
+        "tags": { "type": "set", "element": { "type": "string" }, "mode": "computed", "read": "tags" }
+      }
+    }
+  }
+}
