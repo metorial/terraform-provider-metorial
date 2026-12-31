@@ -1,0 +1,109 @@
+name: '[CI] Terraform Provider'
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Verify formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            printf 'These files need gofmt:\n%s\n' "$unformatted" >&2
+            exit 1
+          fi
+
+      - name: Verify go.mod
+        run: go mod tidy -diff
+
+      - run: go build ./...
+      - run: go vet ./...
+
+      - name: Check the release config
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: '~> v2'
+          args: check
+
+  test:
+    name: Test (${{ matrix.cli }} ${{ matrix.version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: [terraform, tofu]
+        version: ['1.11', latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: hashicorp/setup-terraform@v3
+        if: matrix.cli == 'terraform'
+        with:
+          terraform_version: ${{ matrix.version == 'latest' && 'latest' || format('~{0}.0', matrix.version) }}
+          terraform_wrapper: false
+
+      - uses: opentofu/setup-opentofu@v1
+        if: matrix.cli == 'tofu'
+        with:
+          tofu_version: ${{ matrix.version == 'latest' && 'latest' || format('~{0}.0', matrix.version) }}
+          tofu_wrapper: false
+
+      - name: Run tests
+        run: |
+          export TF_ACC_TERRAFORM_PATH="$(command -v ${{ matrix.cli }})"
+          go test ./...
+
+  # Needs the secret METORIAL_API_KEY of an instance that is only for these tests, and the variable
+  # METORIAL_API_HOST if it isn't in Metorial's cloud. Without the secret (as in forks) it does nothing.
+  acceptance:
+    name: Acceptance (${{ matrix.cli }})
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: [terraform, tofu]
+    env:
+      METORIAL_API_KEY: ${{ secrets.METORIAL_API_KEY }}
+      METORIAL_API_HOST: ${{ vars.METORIAL_API_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: hashicorp/setup-terraform@v3
+        if: matrix.cli == 'terraform'
+        with:
+          terraform_wrapper: false
+
+      - uses: opentofu/setup-opentofu@v1
+        if: matrix.cli == 'tofu'
+        with:
+          tofu_wrapper: false
+
+      - name: Run acceptance tests
+        if: env.METORIAL_API_KEY != ''
+        run: |
+          export TF_ACC_TERRAFORM_PATH="$(command -v ${{ matrix.cli }})"
+          TF_ACC=1 go test ./internal/acceptance -run TestAcc -v -timeout 60m

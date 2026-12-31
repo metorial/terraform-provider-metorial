@@ -1,1 +1,8 @@
-
+/terraform-provider-metorial
+/dist/
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+.DS_Store
