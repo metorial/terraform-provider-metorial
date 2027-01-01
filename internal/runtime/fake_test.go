@@ -268,6 +268,9 @@ func (api *fakeAPI) nested(record fields, path []string, r sent) (int, any) {
 				}
 			}
 			before, _ := record["$flow"].(fields)
+			if r.body["config"].(fields)["strict"] == true && r.body["confirm_breaking"] != true {
+				return 412, fields{"code": "breaking_changes_unconfirmed", "message": "Confirm the change"}
+			}
 			if api.flowStatus == "failed" {
 				record["$flow"] = fields{"version": fields{"status": "failed", "problems": []any{fields{"severity": "error", "message": "The code doesn't build.", "path": "audiences.0"}}},
 					"audience_ids": before["audience_ids"], "config": before["config"]}

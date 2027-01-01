@@ -1055,7 +1055,7 @@ func TestPartWithMapAndJSON(t *testing.T) {
 	sent := func(wanted string) resource.TestCheckFunc {
 		return func(*terraform.State) error {
 			for _, request := range api.writes() {
-				if request.method == "PUT" && request.raw == `{"config":{"overrides":`+wanted+`}}` {
+				if request.method == "PUT" && strings.HasPrefix(request.raw, `{"config":{"overrides":`+wanted+`}`) {
 					return nil
 				}
 			}
@@ -1109,7 +1109,7 @@ func TestPartConfirmsOnlyWhatThePlanShowed(t *testing.T) {
 	unknownKey := `strict = true, audiences = [{ key = metorial_hub.b.id }]`
 
 	run(t,
-		resource.TestStep{Config: config("", `audiences = [{ key = "a" }]`), Check: confirmed(false)},
+		resource.TestStep{Config: config("", `audiences = [{ key = "a" }]`), Check: confirmed(true)},
 		resource.TestStep{Config: config("", `strict = true`), Check: confirmed(true)},
 		resource.TestStep{Config: config("", `audiences = [{ key = "a" }]`), Check: confirmed(false)},
 		resource.TestStep{Config: config(later, unknownKey), ExpectError: regexp.MustCompile("(?s)Not Applied Yet.*Run it again")},
@@ -1124,6 +1124,14 @@ func TestPartConfirmsOnlyWhatThePlanShowed(t *testing.T) {
 			Config: config(later, unknownKey), Check: confirmed(true),
 		},
 	)
+}
+
+// Nobody uses what was just made, and there is no plan that could show what its part takes away.
+func TestPartOfNewResourceIsConfirmed(t *testing.T) {
+	api := newFakeAPI(t)
+	run(t, resource.TestStep{
+		Config: api.config("resource \"metorial_hub\" \"a\" {\n  name = \"One\"\n  flow = { strict = true }\n}\n"),
+	})
 }
 
 func TestFirstPartWithSomethingNew(t *testing.T) {

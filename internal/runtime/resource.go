@@ -587,7 +587,12 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 	for i := range r.spec.Parts {
 		part := &r.spec.Parts[i]
-		if op.partRuns(part) && op.run(&part.Set, r.partRead(part)) >= stepFailed {
+		// Nobody uses what was just made, so its part can't take anything away from them.
+		confirm := []string{}
+		if part.Preview != nil && part.Preview.Confirm != "" {
+			confirm = append(confirm, part.Preview.Confirm)
+		}
+		if op.partRuns(part) && op.run(&part.Set, r.partRead(part), confirm...) >= stepFailed {
 			return
 		}
 	}
