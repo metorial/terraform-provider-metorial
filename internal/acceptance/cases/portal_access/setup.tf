@@ -32,16 +32,6 @@ resource "metorial_connector" "second" {
   provider_ids = [metorial_provider.second.id]
 }
 
-resource "metorial_magic_mcp_server" "first" {
-  name         = "First ${var.run}"
-  connector_id = metorial_connector.first.id
-}
-
-resource "metorial_magic_mcp_server" "second" {
-  name         = "Second ${var.run}"
-  connector_id = metorial_connector.second.id
-}
-
 resource "metorial_skill_group" "first" {
   name = "First ${var.run}"
 }

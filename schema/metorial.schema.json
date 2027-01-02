@@ -1956,415 +1956,6 @@
                 "description": "A provider of your own: a remote MCP server or a function. Set it up with `metorial_provider` to use it."
               }
             },
-            "magic_mcp_endpoint": {
-              "type": "object",
-              "propertyNames": {
-                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
-              },
-              "additionalProperties": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "description": "Display name.",
-                    "type": "string"
-                  },
-                  "description": {
-                    "description": "Free-text description.",
-                    "type": "string"
-                  },
-                  "metadata": {
-                    "description": "Custom data to identify or organize the endpoint. Replaces existing metadata.",
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "string"
-                        }
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "enable_skill_editing": {
-                    "description": "Expose skill editing tools on this endpoint so the connecting consumer can read and edit the skills they have access to. Only connections authenticated with a magic MCP token bound to a single consumer get the tools; connections using a publishable key do not. Requires skills to be enabled for the instance and consumer skill editing to be allowed for the project. The tools disappear if either is turned off later.",
-                    "anyOf": [
-                      {
-                        "type": "boolean"
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "enable_skill_resources": {
-                    "description": "Serve skills on this endpoint over MCP (the skills extension: skill:// resources, skills/list and skills/get) so the connecting consumer can read the skills they have access to. Only connections authenticated with a magic MCP token bound to a single consumer get the skills. Requires skills to be enabled for the instance.",
-                    "anyOf": [
-                      {
-                        "type": "boolean"
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "skill_selection": {
-                    "description": "Which skills the endpoint exposes, both as skill resources and through the skill editing tools. Defaults to all skills the consumer has access to. A `selected` selection on a consumer-owned endpoint requires the project to allow skill selection.",
-                    "type": "object",
-                    "additionalProperties": false,
-                    "properties": {
-                      "type": {
-                        "description": "Expose every skill the consumer has access to.",
-                        "anyOf": [
-                          {
-                            "enum": [
-                              "all",
-                              "selected"
-                            ]
-                          },
-                          {
-                            "$ref": "#/$defs/reference"
-                          }
-                        ]
-                      },
-                      "skill_ids": {
-                        "description": "IDs of the skills to expose.",
-                        "anyOf": [
-                          {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          {
-                            "$ref": "#/$defs/reference"
-                          }
-                        ]
-                      },
-                      "skill_group_ids": {
-                        "description": "IDs of the skill groups to expose. Membership is resolved on every request.",
-                        "anyOf": [
-                          {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          {
-                            "$ref": "#/$defs/reference"
-                          }
-                        ]
-                      }
-                    },
-                    "required": [
-                      "type"
-                    ]
-                  },
-                  "members": {
-                    "description": "What the endpoint routes to.",
-                    "default": [],
-                    "anyOf": [
-                      {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "properties": {
-                            "magic_mcp_server_id": {
-                              "description": "Server to route to.",
-                              "type": "string"
-                            },
-                            "tool_filters": {
-                              "description": "Limits which tools the provider can call. Omitted allows all tools.",
-                              "anyOf": [
-                                {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "additionalProperties": false,
-                                    "properties": {
-                                      "type": {
-                                        "anyOf": [
-                                          {
-                                            "enum": [
-                                              "tool_keys",
-                                              "tool_categories",
-                                              "tool_regex",
-                                              "resource_regex",
-                                              "resource_uris",
-                                              "prompt_keys",
-                                              "prompt_regex"
-                                            ]
-                                          },
-                                          {
-                                            "$ref": "#/$defs/reference"
-                                          }
-                                        ]
-                                      },
-                                      "keys": {
-                                        "anyOf": [
-                                          {
-                                            "type": "array",
-                                            "items": {
-                                              "type": "string"
-                                            }
-                                          },
-                                          {
-                                            "$ref": "#/$defs/reference"
-                                          }
-                                        ]
-                                      },
-                                      "pattern": {
-                                        "type": "string"
-                                      },
-                                      "uris": {
-                                        "anyOf": [
-                                          {
-                                            "type": "array",
-                                            "items": {
-                                              "type": "string"
-                                            }
-                                          },
-                                          {
-                                            "$ref": "#/$defs/reference"
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    "required": [
-                                      "type"
-                                    ]
-                                  }
-                                },
-                                {
-                                  "$ref": "#/$defs/reference"
-                                }
-                              ]
-                            }
-                          },
-                          "required": [
-                            "magic_mcp_server_id"
-                          ]
-                        }
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "depends_on": {
-                    "description": "Resources that have to exist first, such as `portal.main`.",
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "prevent_destroy": {
-                    "description": "Fail instead of deleting or replacing it.",
-                    "type": "boolean"
-                  }
-                },
-                "description": "A magic MCP endpoint is one connection URL that routes to several members, each a magic MCP server the endpoint exposes tools from."
-              }
-            },
-            "magic_mcp_group": {
-              "type": "object",
-              "propertyNames": {
-                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
-              },
-              "additionalProperties": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "description": "Display name.",
-                    "type": "string"
-                  },
-                  "description": {
-                    "description": "Free-text description.",
-                    "type": "string"
-                  },
-                  "metadata": {
-                    "description": "Custom data to identify or organize the group. Replaces existing metadata.",
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "string"
-                        }
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "magic_mcp_server_ids": {
-                    "description": "Servers to add to the group.",
-                    "default": [],
-                    "anyOf": [
-                      {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "depends_on": {
-                    "description": "Resources that have to exist first, such as `portal.main`.",
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "prevent_destroy": {
-                    "description": "Fail instead of deleting or replacing it.",
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "name"
-                ],
-                "description": "A magic MCP group is a set of magic MCP servers that a token can be scoped to."
-              }
-            },
-            "magic_mcp_server": {
-              "type": "object",
-              "propertyNames": {
-                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
-              },
-              "additionalProperties": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "description": "Display name.",
-                    "type": "string"
-                  },
-                  "description": {
-                    "description": "Free-text description.",
-                    "type": "string"
-                  },
-                  "metadata": {
-                    "description": "Custom data to identify or organize the server. Replaces existing metadata.",
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "string"
-                        }
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "connector_id": {
-                    "description": "Connector to make the server from. The server uses one of its providers. To use several, make a server for each and combine them in a `metorial_magic_mcp_endpoint`.",
-                    "type": "string"
-                  },
-                  "provider_setup_id": {
-                    "description": "Which `metorial_provider` setup of the connector it uses. Defaults to the first one.",
-                    "type": "string"
-                  },
-                  "auth_config_id": {
-                    "description": "Account the server signs in with. Removing it from the config keeps the account that is set.",
-                    "type": "string"
-                  },
-                  "depends_on": {
-                    "description": "Resources that have to exist first, such as `portal.main`.",
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "prevent_destroy": {
-                    "description": "Fail instead of deleting or replacing it.",
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "connector_id"
-                ],
-                "description": "A magic MCP server is a stable MCP entrypoint with its own providers and tool filters. Servers can be grouped and bound to tokens, or combined behind an endpoint."
-              }
-            },
-            "magic_mcp_token": {
-              "type": "object",
-              "propertyNames": {
-                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
-              },
-              "additionalProperties": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "description": "Display name.",
-                    "type": "string"
-                  },
-                  "description": {
-                    "description": "Free-text description.",
-                    "type": "string"
-                  },
-                  "metadata": {
-                    "description": "Custom data to identify or organize the token. Replaces existing metadata.",
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "string"
-                        }
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "magic_mcp_server_id": {
-                    "description": "Server to bind the token to.",
-                    "type": "string"
-                  },
-                  "magic_mcp_endpoint_id": {
-                    "description": "Endpoint to bind the token to.",
-                    "type": "string"
-                  },
-                  "magic_mcp_group_ids": {
-                    "description": "Limits the token to the servers of these groups. Removing the last group makes a new token, because the old one would reach every server.",
-                    "default": [],
-                    "anyOf": [
-                      {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      },
-                      {
-                        "$ref": "#/$defs/reference"
-                      }
-                    ]
-                  },
-                  "depends_on": {
-                    "description": "Resources that have to exist first, such as `portal.main`.",
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "prevent_destroy": {
-                    "description": "Fail instead of deleting or replacing it.",
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "name"
-                ],
-                "description": "A magic MCP token is a credential that authorizes access to magic MCP servers and endpoints."
-              }
-            },
             "portal": {
               "type": "object",
               "propertyNames": {
@@ -2572,10 +2163,6 @@
                     "description": "Connector the group gets access to.",
                     "type": "string"
                   },
-                  "magic_mcp_server_id": {
-                    "description": "Magic MCP server the rule grants access to.",
-                    "type": "string"
-                  },
                   "skill_id": {
                     "description": "Skill the rule grants access to.",
                     "type": "string"
@@ -2636,50 +2223,6 @@
                       "anyOf": [
                         {
                           "required": [
-                            "magic_mcp_server_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_template_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_group_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_marketplace_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_plugin_id"
-                          ]
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "required": [
-                      "magic_mcp_server_id"
-                    ],
-                    "not": {
-                      "anyOf": [
-                        {
-                          "required": [
-                            "connector_id"
-                          ]
-                        },
-                        {
-                          "required": [
                             "skill_id"
                           ]
                         },
@@ -2719,11 +2262,6 @@
                         },
                         {
                           "required": [
-                            "magic_mcp_server_id"
-                          ]
-                        },
-                        {
-                          "required": [
                             "skill_template_id"
                           ]
                         },
@@ -2754,11 +2292,6 @@
                         {
                           "required": [
                             "connector_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "magic_mcp_server_id"
                           ]
                         },
                         {
@@ -2797,11 +2330,6 @@
                         },
                         {
                           "required": [
-                            "magic_mcp_server_id"
-                          ]
-                        },
-                        {
-                          "required": [
                             "skill_id"
                           ]
                         },
@@ -2832,11 +2360,6 @@
                         {
                           "required": [
                             "connector_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "magic_mcp_server_id"
                           ]
                         },
                         {
@@ -2872,11 +2395,6 @@
                         {
                           "required": [
                             "connector_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "magic_mcp_server_id"
                           ]
                         },
                         {
@@ -2941,10 +2459,6 @@
                     "description": "Connector the listing is for.",
                     "type": "string"
                   },
-                  "magic_mcp_server_id": {
-                    "description": "Magic MCP server the listing is for.",
-                    "type": "string"
-                  },
                   "skill_id": {
                     "description": "Skill the listing is for.",
                     "type": "string"
@@ -2985,45 +2499,6 @@
                       "anyOf": [
                         {
                           "required": [
-                            "magic_mcp_server_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_template_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_group_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "skill_marketplace_id"
-                          ]
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "required": [
-                      "magic_mcp_server_id"
-                    ],
-                    "not": {
-                      "anyOf": [
-                        {
-                          "required": [
-                            "connector_id"
-                          ]
-                        },
-                        {
-                          "required": [
                             "skill_id"
                           ]
                         },
@@ -3058,11 +2533,6 @@
                         },
                         {
                           "required": [
-                            "magic_mcp_server_id"
-                          ]
-                        },
-                        {
-                          "required": [
                             "skill_template_id"
                           ]
                         },
@@ -3088,11 +2558,6 @@
                         {
                           "required": [
                             "connector_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "magic_mcp_server_id"
                           ]
                         },
                         {
@@ -3126,11 +2591,6 @@
                         },
                         {
                           "required": [
-                            "magic_mcp_server_id"
-                          ]
-                        },
-                        {
-                          "required": [
                             "skill_id"
                           ]
                         },
@@ -3156,11 +2616,6 @@
                         {
                           "required": [
                             "connector_id"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "magic_mcp_server_id"
                           ]
                         },
                         {

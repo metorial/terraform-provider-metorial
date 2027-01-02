@@ -40,7 +40,7 @@ resource "metorial_portal" "main" {
 ### Read-Only
 
 - `id` (String) Unique ID.
-- `magic_mcp_url` (String) The MCP connection URL for the portal.
+- `mcp_url` (String) The MCP connection URL for the portal.
 - `slug` (String) URL-safe name, unique across Metorial.
 - `urls` (List of Object) Addresses consumers open the portal at. (see [below](#nestedatt--urls))
 

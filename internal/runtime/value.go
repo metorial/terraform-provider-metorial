@@ -541,7 +541,7 @@ func fits(t *spec.Type, planned, actual any) bool {
 	return comparer{ignoreUnknown: true}.equal(t, planned, actual)
 }
 
-// resolve reads a path like `members[].magic_mcp_server.id` from a response.
+// resolve reads a path like `integrations[].id` from a response.
 func resolve(value any, path string) any {
 	if path == "" {
 		return value
