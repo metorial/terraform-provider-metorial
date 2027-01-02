@@ -35,7 +35,7 @@ data "metorial_portal" "example" {
 - `allow_consumer_skill_publishing` (Boolean) Whether consumers can publish skills on the portal.
 - `allowed_redirect_url_filters` (List of Object) Redirect URL patterns consumers may return to after signing in. (see [below](#nestedatt--allowed_redirect_url_filters))
 - `description` (String) Free-text description.
-- `magic_mcp_url` (String) The MCP connection URL for the portal.
+- `mcp_url` (String) The MCP connection URL for the portal.
 - `name` (String) Display name.
 - `session_expiry_time_in_seconds` (Number) How long consumer sessions stay valid, in seconds.
 - `skill_configuration` (Object) Skill settings for the portal. (see [below](#nestedatt--skill_configuration))

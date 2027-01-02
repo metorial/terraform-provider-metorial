@@ -407,33 +407,9 @@ resource "metorial_connector" "one" {
   name         = "One ${var.run}"
   provider_ids = [metorial_provider.oauth.id]
 }
-
-resource "metorial_provider_auth_config" "first" {
-  provider_id = var.oauth_provider_slug
-  auth_method = "oauth"
-  name        = "First ${var.run}"
-  value       = { accessToken = var.secret }
-}
-
-resource "metorial_provider_auth_config" "second" {
-  provider_id = var.oauth_provider_slug
-  auth_method = "oauth"
-  name        = "Second ${var.run}"
-  value       = { accessToken = var.secret }
-}
 `
 	}
-	server := func(account string) string {
-		return `
-resource "metorial_magic_mcp_server" "a" {
-  name           = "Terraform ${var.run}"
-  connector_id   = metorial_connector.one.id
-  auth_config_id = metorial_provider_auth_config.` + account + `.id
-}
-`
-	}
-
-	var integration, magic string
+	var integration string
 	versions := 0
 	count := func(more int) func() {
 		return func() {
@@ -449,13 +425,12 @@ resource "metorial_magic_mcp_server" "a" {
 	kept := func() { s.same("the setup", &integration, s.ids["metorial_provider.oauth"]) }
 
 	s.run(
-		fails(s.step(text("")+server("first")), `(?s)deployment_failed.*log:.*TS1005`),
-		before(s.step(text("")+server("first"), count(0), kept), func() { write("index.ts", read("index.ts")) }),
-		s.step(text("")+server("first"), count(0), kept, func() { s.same("the server", &magic, s.ids["metorial_magic_mcp_server.a"]) }),
-		updates(before(s.step(text(`tool_filters = [{ type = "tool_keys", keys = ["echo"] }]`)+server("second"), count(1), kept,
-			func() { s.same("the server", &magic, s.ids["metorial_magic_mcp_server.a"]) }), func() {
+		fails(s.step(text("")), `(?s)deployment_failed.*log:.*TS1005`),
+		before(s.step(text(""), count(0), kept), func() { write("index.ts", read("index.ts")) }),
+		s.step(text(""), count(0), kept),
+		updates(before(s.step(text(`tool_filters = [{ type = "tool_keys", keys = ["echo"] }]`), count(1), kept), func() {
 			write("index.ts", strings.Replace(read("index.ts"), "Adds two numbers", "Adds two other numbers", 1))
-		}), "metorial_custom_provider.function", "metorial_provider.oauth", "metorial_magic_mcp_server.a"),
+		}), "metorial_custom_provider.function", "metorial_provider.oauth"),
 	)
 }
 

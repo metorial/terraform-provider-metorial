@@ -1,12 +1,12 @@
 ---
 page_title: "Metorial Provider"
 description: |-
-  Manage providers, connectors, Magic MCP, skills and portals of Metorial.
+  Manage providers, connectors, skills and portals of Metorial.
 ---
 
 # Metorial Provider
 
-Manage providers, connectors, Magic MCP, skills and portals of Metorial. It works with Terraform and OpenTofu,
+Manage providers, connectors, skills and portals of Metorial. It works with Terraform and OpenTofu,
 version 1.11 or newer.
 
 ## Example Usage

@@ -22,7 +22,7 @@ resource "metorial_portal_listing" "github" {
 
 ## Schema
 
-Set exactly one of: `connector_id`, `magic_mcp_server_id`, `skill_id`, `skill_template_id`, `skill_group_id`, `skill_marketplace_id`.
+Set exactly one of: `connector_id`, `skill_id`, `skill_template_id`, `skill_group_id`, `skill_marketplace_id`.
 
 ### Required
 
@@ -33,7 +33,6 @@ Set exactly one of: `connector_id`, `magic_mcp_server_id`, `skill_id`, `skill_te
 - `connector_id` (String) Connector the listing is for. Refers to [`metorial_connector`](connector.md). **Changing it replaces the resource.**
 - `description` (String) Free-text description.
 - `is_discoverable` (Boolean) Whether every consumer on the portal can find this listing in the catalog and request access. When false, only consumers who already have access through one of their groups see it. Defaults to true.
-- `magic_mcp_server_id` (String) Magic MCP server the listing is for. Refers to [`metorial_magic_mcp_server`](magic_mcp_server.md). **Changing it replaces the resource.**
 - `name` (String) Display name.
 - `readme` (String) Longer guide shown to consumers.
 - `skill_group_id` (String) Skill group the listing is for. Refers to [`metorial_skill_group`](skill_group.md). **Changing it replaces the resource.**
